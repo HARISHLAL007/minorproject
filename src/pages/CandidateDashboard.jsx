@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import CountUp from 'react-countup';
 import { 
   FileText, 
   ShieldCheck, 
@@ -172,7 +171,7 @@ export default function CandidateDashboard({
                   <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider">{c.label}</span>
                 </div>
                 <h3 className="text-xl font-black text-white tracking-tight">
-                  {c.valueStr ? c.valueStr : <CountUp end={c.value} duration={2} suffix={c.suffix} />}
+                  {c.valueStr ? c.valueStr : `${c.value}${c.suffix}`}
                 </h3>
                 <p className="text-[10px] text-slate-500 mt-1.5 leading-normal">{c.desc}</p>
               </div>
