@@ -9,7 +9,8 @@ import {
   Fingerprint, 
   Activity, 
   Zap,
-  Info
+  Info,
+  LineChart
 } from 'lucide-react';
 
 const ProgressRing = ({ radius, stroke, progress, label, color }) => {
@@ -287,22 +288,42 @@ export default function BiometricDiagnostics({ user }) {
       </div>
 
       {/* Section 5: Dynamic Recommendations */}
-      <div className="glass-plate p-6 rounded-2xl border border-indigo-500/20 bg-indigo-500/5">
-        <h3 className="text-[10px] uppercase font-black text-indigo-400 tracking-widest mb-4 flex items-center gap-2">
-          <Info className="w-3.5 h-3.5" /> Actionable Insights
-        </h3>
-        <ul className="flex flex-col gap-2">
-          {data.recommendations && data.recommendations.length > 0 ? (
-            data.recommendations.map((rec, idx) => (
-              <li key={idx} className="flex items-center gap-2 text-sm text-indigo-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_#818cf8]" />
-                {rec}
-              </li>
-            ))
-          ) : (
-            <li className="text-sm text-indigo-200">No specific insights generated.</li>
-          )}
-        </ul>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="glass-plate p-6 rounded-2xl border border-indigo-500/20 bg-indigo-500/5">
+          <h3 className="text-[10px] uppercase font-black text-indigo-400 tracking-widest mb-4 flex items-center gap-2">
+            <Info className="w-3.5 h-3.5" /> Actionable Insights
+          </h3>
+          <ul className="flex flex-col gap-2">
+            {data.recommendations && data.recommendations.length > 0 ? (
+              data.recommendations.map((rec, idx) => (
+                <li key={idx} className="flex items-center gap-2 text-sm text-indigo-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shadow-[0_0_8px_#818cf8]" />
+                  {rec}
+                </li>
+              ))
+            ) : (
+              <li className="text-sm text-indigo-200">No specific insights generated.</li>
+            )}
+          </ul>
+        </div>
+
+        {/* Section 6: Historical Trends */}
+        <div className="glass-plate p-6 rounded-2xl border border-white/5 bg-slate-900/40 flex flex-col">
+          <h3 className="text-[10px] uppercase font-black text-slate-500 tracking-widest mb-4 flex items-center gap-2">
+            <LineChart className="w-3.5 h-3.5" /> Historical Liveness Confidence
+          </h3>
+          <div className="flex-1 flex items-end justify-between border-b border-l border-white/10 p-2 relative h-32">
+            {[72, 85, 78, 91, 88, 95, 93, 98, 97, 99].map((val, i) => (
+              <motion.div
+                key={i}
+                initial={{ height: 0 }}
+                animate={{ height: `${val}%` }}
+                transition={{ delay: i * 0.1, duration: 0.6, ease: "easeOut" }}
+                className="w-full bg-gradient-to-t from-emerald-900/50 to-emerald-400 border-t border-emerald-300 rounded-t-sm mx-1 opacity-80"
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
     </div>

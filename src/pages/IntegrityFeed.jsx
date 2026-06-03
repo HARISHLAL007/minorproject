@@ -77,6 +77,46 @@ export default function IntegrityFeed({ report = {} }) {
       <div className="grid grid-cols-1 gap-6">
         <div className="glass-plate glow-card p-6 rounded-2xl">
           <h3 className="text-sm font-bold text-white mb-6 uppercase tracking-wider text-slate-300">Workspace Stability Heatmap & Timelines</h3>
+          
+          {/* GitHub-style Heatmap Visualizer */}
+          <div className="mb-8 p-4 rounded-xl bg-slate-950/60 border border-white/5">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[9px] uppercase font-black text-slate-400 tracking-wider">Session Activity Matrix</span>
+              <div className="flex items-center gap-1.5 text-[8px] font-mono text-slate-500">
+                <span>Safe</span>
+                <span className="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/40" />
+                <span className="w-2.5 h-2.5 rounded bg-amber-500/20 border border-amber-500/40" />
+                <span className="w-2.5 h-2.5 rounded bg-rose-500/40 border border-rose-500/60" />
+                <span className="w-2.5 h-2.5 rounded bg-rose-600 border border-rose-400" />
+                <span>Critical</span>
+              </div>
+            </div>
+            <div className="flex gap-1 overflow-x-auto pb-2 scrollbar-hide">
+              {Array.from({ length: 45 }).map((_, colIdx) => (
+                <div key={colIdx} className="flex flex-col gap-1 shrink-0">
+                  {Array.from({ length: 7 }).map((_, rowIdx) => {
+                    // Random generation for visual effect, weighted towards safe
+                    const rand = Math.random();
+                    let colorClass = "bg-emerald-500/10 border-emerald-500/20";
+                    if (rand > 0.95) colorClass = "bg-rose-600 border-rose-400";
+                    else if (rand > 0.85) colorClass = "bg-rose-500/40 border-rose-500/60";
+                    else if (rand > 0.7) colorClass = "bg-amber-500/20 border-amber-500/40";
+
+                    return (
+                      <motion.div 
+                        key={rowIdx}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: (colIdx * 0.02) + (rowIdx * 0.01) }}
+                        className={`w-3 h-3 rounded-[2px] border ${colorClass}`}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+
           <EventTimeline events={events} riskSummary={summary} />
         </div>
       </div>

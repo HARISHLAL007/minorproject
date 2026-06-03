@@ -14,6 +14,7 @@ import {
   RotateCcw,
   RefreshCw
 } from 'lucide-react';
+import { useCamera } from '../contexts/CameraContext';
 
 export default function PreVerifyChamber({ onVerificationSuccess }) {
   const videoRef = useRef(null);
@@ -26,12 +27,15 @@ export default function PreVerifyChamber({ onVerificationSuccess }) {
   const [matchScore, setMatchScore] = useState(0);
   const [isLivenessOk, setIsLivenessOk] = useState(false);
 
+  const { selectedCameraId } = useCamera();
+
   const startStream = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+      const constraints = {
+        video: selectedCameraId ? { deviceId: { exact: selectedCameraId } } : true,
         audio: false
-      });
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         setStreamActive(true);
@@ -53,7 +57,7 @@ export default function PreVerifyChamber({ onVerificationSuccess }) {
   useEffect(() => {
     startStream();
     return () => stopStream();
-  }, []);
+  }, [selectedCameraId]);
 
   // 3. Canvas wireframe HUD overlay
   useEffect(() => {

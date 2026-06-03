@@ -11,6 +11,7 @@ import {
   Sparkles,
   Lock
 } from 'lucide-react';
+import { useCamera } from '../contexts/CameraContext';
 
 export default function BiometricEnroll({ onEnrollSuccess }) {
   const videoRef = useRef(null);
@@ -24,13 +25,16 @@ export default function BiometricEnroll({ onEnrollSuccess }) {
     position: 'Calibrating...'
   });
 
+  const { selectedCameraId } = useCamera();
+
   const startStream = async () => {
     setEnrollStatus('streaming');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+      const constraints = {
+        video: selectedCameraId ? { deviceId: { exact: selectedCameraId } } : true,
         audio: false
-      });
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         setStreamActive(true);
@@ -52,7 +56,7 @@ export default function BiometricEnroll({ onEnrollSuccess }) {
   useEffect(() => {
     startStream();
     return () => stopStream();
-  }, []);
+  }, [selectedCameraId]);
 
   // Frame analyzer hook to get genuine lighting luma index & hardware resolution
   useEffect(() => {

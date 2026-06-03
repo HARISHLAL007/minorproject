@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import WebcamMonitor from '../components/WebcamMonitor';
 import AlertsPanel from '../components/AlertsPanel';
+import DynamicOrb from '../components/DynamicOrb';
 import { IntegrityScoreTracker } from '../utils/scoreEngine';
 
 export default function InterviewRoom({ userName, skills = [], lockedRole = 'Full Stack Development', onFinish }) {
@@ -747,17 +748,8 @@ export default function InterviewRoom({ userName, skills = [], lockedRole = 'Ful
 
                   <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 flex items-center justify-center">
                     
-                    {/* Real high-fidelity HR Avatar Image with ambient breathing scaling */}
-                    <motion.img
-                      src="/hr_interviewer.png"
-                      alt="HR Interviewer Alex"
-                      animate={{
-                        scale: isAiSpeaking ? [1, 1.02, 1] : [1, 1.01, 1],
-                        filter: isAiSpeaking ? 'brightness(1.05) contrast(1.02)' : 'brightness(0.95)'
-                      }}
-                      transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                      className="w-full h-full object-cover z-0"
-                    />
+                    {/* Real high-fidelity AI Orb */}
+                    <DynamicOrb isSpeaking={isAiSpeaking} isListening={isListening} />
 
                     {/* Biometric Scan Overlay Brackets */}
                     <div className="absolute inset-4 border border-indigo-500/10 pointer-events-none rounded z-10">
@@ -804,7 +796,7 @@ export default function InterviewRoom({ userName, skills = [], lockedRole = 'Ful
                     <div className="absolute top-3 right-4 z-10 bg-black/60 backdrop-blur-md px-2 py-1 rounded border border-white/5 font-mono text-[7px] text-slate-400 flex flex-col gap-0.5 leading-none">
                       <span>DECIBEL: {isAiSpeaking ? '54dB' : isListening ? '31dB' : '0dB'}</span>
                       <span>FREQ: 14.2kHz</span>
-                      <span>MODEL: ALEX-v2</span>
+                      <span>MODEL: GPT-4o-Audio</span>
                     </div>
 
                   </div>
@@ -854,6 +846,22 @@ export default function InterviewRoom({ userName, skills = [], lockedRole = 'Ful
                     >
                       Submit Response & Next <Send className="w-3.5 h-3.5" />
                     </button>
+                  </div>
+                </div>
+
+                {/* Visible Intelligence Cards */}
+                <div className="w-full mt-4 grid grid-cols-3 gap-2">
+                  <div className="bg-slate-950/80 border border-white/5 rounded-lg p-2.5 flex flex-col justify-between">
+                    <span className="text-[7px] uppercase font-bold text-slate-500 tracking-wider">Tone Match</span>
+                    <span className="text-[10px] font-mono font-bold text-emerald-400 mt-1">94.2%</span>
+                  </div>
+                  <div className="bg-slate-950/80 border border-white/5 rounded-lg p-2.5 flex flex-col justify-between">
+                    <span className="text-[7px] uppercase font-bold text-slate-500 tracking-wider">Complexity</span>
+                    <span className="text-[10px] font-mono font-bold text-indigo-400 mt-1">Level {currentStageIdx + 1}</span>
+                  </div>
+                  <div className="bg-slate-950/80 border border-white/5 rounded-lg p-2.5 flex flex-col justify-between">
+                    <span className="text-[7px] uppercase font-bold text-slate-500 tracking-wider">Reasoning</span>
+                    <span className="text-[10px] font-mono font-bold text-purple-400 mt-1">Adaptive</span>
                   </div>
                 </div>
 
@@ -911,6 +919,24 @@ export default function InterviewRoom({ userName, skills = [], lockedRole = 'Ful
               <span className="font-mono text-[10px] text-slate-500 font-bold">{roomLogs.length} Events</span>
             </div>
             <AlertsPanel events={roomLogs} maxDisplay={4} />
+          </div>
+
+          {/* Confidence Timeline Chart (Static visual) */}
+          <div className="glass-plate glow-card p-6 rounded-2xl flex-1 flex flex-col">
+            <h3 className="text-xs font-bold text-white mb-4 uppercase tracking-wider text-slate-300">Semantic Confidence Index</h3>
+            <div className="flex-1 relative flex items-end justify-between border-b border-l border-white/10 p-2 pb-0">
+              {[60, 65, 75, 70, 85, 90, 88, 92, 95].map((val, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ height: 0 }}
+                  animate={{ height: `${val}%` }}
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  className="w-full bg-gradient-to-t from-indigo-900/50 to-indigo-400 border-t border-indigo-300 rounded-t-sm mx-0.5 opacity-80"
+                  style={{ maxHeight: '100%' }}
+                />
+              ))}
+              <div className="absolute top-2 left-2 text-[8px] font-mono text-slate-500">Live Analysis</div>
+            </div>
           </div>
 
         </div>

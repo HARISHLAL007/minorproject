@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
@@ -12,21 +12,29 @@ import IntegrityFeed from './pages/IntegrityFeed';
 import AnalyticsCenter from './pages/AnalyticsCenter';
 import AdminControl from './pages/AdminControl';
 import BiometricDiagnostics from './pages/BiometricDiagnostics';
+import CommandPalette from './components/CommandPalette';
+import TelemetryHeader from './components/TelemetryHeader';
+import NodeBackground from './components/NodeBackground';
 
 export default function App() {
-  // Navigation states: 'landing', 'auth', 'portal'
-  const [view, setView] = useState('landing');
-  const [user, setUser] = useState(null);
-  
-  // Active navigation tab within secure dashboard portal
-  const [activeTab, setActiveTab] = useState('dashboard');
+  // Load persisted state or use defaults
+  const loadState = (key, defaultVal) => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : defaultVal;
+    } catch {
+      return defaultVal;
+    }
+  };
 
-  // Unified global data stores to link pages together
-  const [extractedSkills, setExtractedSkills] = useState([]);
-  const [lockedRole, setLockedRole] = useState('Full Stack Development');
-  const [isFaceRegistered, setIsFaceRegistered] = useState(false);
-  const [isLivenessPassed, setIsLivenessPassed] = useState(false);
-  const [completedReport, setCompletedReport] = useState({
+  const [view, setView] = useState(() => loadState('app_view', 'landing'));
+  const [user, setUser] = useState(() => loadState('app_user', null));
+  const [activeTab, setActiveTab] = useState(() => loadState('app_activeTab', 'dashboard'));
+  const [extractedSkills, setExtractedSkills] = useState(() => loadState('app_skills', []));
+  const [lockedRole, setLockedRole] = useState(() => loadState('app_role', 'Full Stack Development'));
+  const [isFaceRegistered, setIsFaceRegistered] = useState(() => loadState('app_faceReg', false));
+  const [isLivenessPassed, setIsLivenessPassed] = useState(() => loadState('app_liveness', false));
+  const [completedReport, setCompletedReport] = useState(() => loadState('app_report', {
     userName: 'Harishlal M E',
     events: [],
     summary: {
@@ -35,7 +43,58 @@ export default function App() {
       pauseTime: 0,
       speechSpeed: 140
     }
-  });
+  }));
+
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+
+  // Keyboard Shortcuts (G+..., Ctrl+K)
+  useEffect(() => {
+    let lastKey = '';
+    let keyTimeout = null;
+
+    const handleKeyDown = (e) => {
+      // Ignore if typing in input/textarea
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      // Ctrl+K
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      // Github style G + key
+      if (lastKey === 'g') {
+        if (e.key === 'd') { setActiveTab('dashboard'); lastKey = ''; }
+        else if (e.key === 'i') { setActiveTab('interview'); lastKey = ''; }
+        else if (e.key === 'b') { setActiveTab('biometric'); lastKey = ''; }
+        else if (e.key === 'r') { setActiveTab('resume'); lastKey = ''; }
+        else { lastKey = ''; }
+      } else if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+        lastKey = 'g';
+        clearTimeout(keyTimeout);
+        keyTimeout = setTimeout(() => { lastKey = ''; }, 1000); // Reset after 1s
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      clearTimeout(keyTimeout);
+    };
+  }, []);
+
+  // Persist state changes
+  useEffect(() => {
+    localStorage.setItem('app_view', JSON.stringify(view));
+    localStorage.setItem('app_user', JSON.stringify(user));
+    localStorage.setItem('app_activeTab', JSON.stringify(activeTab));
+    localStorage.setItem('app_skills', JSON.stringify(extractedSkills));
+    localStorage.setItem('app_role', JSON.stringify(lockedRole));
+    localStorage.setItem('app_faceReg', JSON.stringify(isFaceRegistered));
+    localStorage.setItem('app_liveness', JSON.stringify(isLivenessPassed));
+    localStorage.setItem('app_report', JSON.stringify(completedReport));
+  }, [view, user, activeTab, extractedSkills, lockedRole, isFaceRegistered, isLivenessPassed, completedReport]);
 
   const handleLoginSuccess = (sessionUser) => {
     setUser(sessionUser);
@@ -51,6 +110,16 @@ export default function App() {
   const handleLogout = () => {
     setUser(null);
     setView('landing');
+    localStorage.clear();
+  };
+
+  const handleToggleRole = () => {
+    setUser(prev => {
+      if (!prev) return prev;
+      const newRole = prev.role === 'candidate' ? 'recruiter' : 'candidate';
+      setActiveTab(newRole === 'candidate' ? 'dashboard' : 'admin');
+      return { ...prev, role: newRole };
+    });
   };
 
   const handleSkillsExtracted = (skills, role) => {
@@ -153,9 +222,22 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen text-slate-100 flex flex-col selection:bg-indigo-500 selection:text-white bg-[#030712]">
-      <AnimatePresence mode="wait">
-        {view === 'landing' && (
+    <>
+      <CommandPalette 
+        isOpen={isCommandPaletteOpen} 
+        onClose={() => setIsCommandPaletteOpen(false)} 
+        onNavigate={(tabId) => {
+          if (user) {
+            setView('portal');
+            setActiveTab(tabId);
+          }
+        }} 
+      />
+      <div className="min-h-screen text-slate-100 flex flex-col selection:bg-indigo-500 selection:text-white bg-[#030712] relative z-0">
+        <NodeBackground />
+        
+        <AnimatePresence mode="wait">
+          {view === 'landing' && (
           <motion.div
             key="landing"
             initial={{ opacity: 0, filter: 'blur(10px)' }}
@@ -199,15 +281,20 @@ export default function App() {
               activeTab={activeTab} 
               onChangeTab={setActiveTab} 
               onLogout={handleLogout} 
+              onToggleRole={handleToggleRole}
             />
 
             {/* Scrolling active viewport content area */}
-            <main className="flex-1 flex flex-col bg-[#030712] relative min-w-0">
-              {renderPortalView()}
+            <main className="flex-1 flex flex-col bg-bg-primary relative min-w-0">
+              <TelemetryHeader user={user} />
+              <div className="flex-1 overflow-y-auto">
+                {renderPortalView()}
+              </div>
             </main>
           </motion.div>
         )}
-      </AnimatePresence>
-    </div>
+        </AnimatePresence>
+      </div>
+    </>
   );
 }

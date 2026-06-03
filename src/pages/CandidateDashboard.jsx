@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import CountUp from 'react-countup';
 import { 
   FileText, 
   ShieldCheck, 
@@ -120,42 +121,79 @@ export default function CandidateDashboard({
         {[
           { 
             label: 'ATS Profile Score', 
-            value: isResumeUploaded ? '84%' : '0%', 
+            value: isResumeUploaded ? 84 : 0, 
+            suffix: '%',
             desc: isResumeUploaded ? 'Skills Analyzed' : 'Resume Upload Awaiting', 
             icon: FileText, 
-            color: 'text-indigo-400' 
+            color: 'text-indigo-400',
+            stroke: '#818cf8',
+            progress: isResumeUploaded ? 84 : 0
           },
           { 
             label: 'Biometric Face Registry', 
-            value: isFaceRegistered ? 'Verified' : 'Pending', 
+            value: isFaceRegistered ? 100 : 0, 
+            suffix: '%',
             desc: isFaceRegistered ? 'ArcFace Profile Enrolled' : 'Profile Enrollment Required', 
             icon: Fingerprint, 
-            color: 'text-emerald-400' 
+            color: 'text-emerald-400',
+            stroke: '#34d399',
+            progress: isFaceRegistered ? 100 : 0
           },
           { 
             label: 'Liveness Check', 
-            value: isLivenessPassed ? 'Passed' : 'Pending', 
+            value: isLivenessPassed ? 100 : 0, 
+            suffix: '%',
             desc: isLivenessPassed ? 'All Gestures Confirmed' : 'Pre-Verification Required', 
             icon: ShieldCheck, 
-            color: 'text-amber-400' 
+            color: 'text-amber-400',
+            stroke: '#fbbf24',
+            progress: isLivenessPassed ? 100 : 0
           },
           { 
             label: 'Assigned Target Domain', 
-            value: isResumeUploaded ? lockedRole : 'Not Set', 
+            valueStr: isResumeUploaded ? lockedRole : 'Not Set', 
             desc: isResumeUploaded ? 'Locked Track' : 'Awaiting Resume Parse', 
             icon: Briefcase, 
-            color: 'text-purple-400' 
+            color: 'text-purple-400',
+            stroke: '#a78bfa',
+            progress: isResumeUploaded ? 100 : 0
           }
         ].map((c, idx) => {
           const Icon = c.icon;
+          const radius = 24;
+          const circumference = 2 * Math.PI * radius;
+          const offset = circumference - (c.progress / 100) * circumference;
+
           return (
-            <div key={idx} className="glass-plate glow-card p-6 rounded-2xl">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider">{c.label}</span>
-                <Icon className={`w-4 h-4 ${c.color}`} />
+            <div key={idx} className="glass-plate glow-card p-6 rounded-2xl flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <Icon className={`w-4 h-4 ${c.color}`} />
+                  <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider">{c.label}</span>
+                </div>
+                <h3 className="text-xl font-black text-white tracking-tight">
+                  {c.valueStr ? c.valueStr : <CountUp end={c.value} duration={2} suffix={c.suffix} />}
+                </h3>
+                <p className="text-[10px] text-slate-500 mt-1.5 leading-normal">{c.desc}</p>
               </div>
-              <h3 className="text-xl font-black text-white tracking-tight">{c.value}</h3>
-              <p className="text-[10px] text-slate-500 mt-1.5 leading-normal">{c.desc}</p>
+              
+              {/* Progress Ring */}
+              <div className="relative w-14 h-14 shrink-0">
+                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r={radius} stroke="rgba(255,255,255,0.05)" strokeWidth="4" fill="none" />
+                  <motion.circle 
+                    cx="30" cy="30" r={radius} 
+                    stroke={c.stroke} 
+                    strokeWidth="4" 
+                    fill="none"
+                    strokeDasharray={circumference}
+                    initial={{ strokeDashoffset: circumference }}
+                    animate={{ strokeDashoffset: offset }}
+                    transition={{ duration: 1.5, ease: "easeOut" }}
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
             </div>
           );
         })}
@@ -243,19 +281,33 @@ export default function CandidateDashboard({
       </div>
 
       {/* Bottom recent summaries */}
-      <div className="glass-plate glow-card p-6 rounded-2xl">
-        <div className="flex items-center gap-2 mb-4">
+      <div className="glass-plate glow-card p-6 rounded-2xl relative overflow-hidden">
+        {/* Shimmer background effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full animate-[shimmer_2.5s_infinite]" />
+        
+        <div className="flex items-center gap-2 mb-4 relative z-10">
           <Sparkles className="w-4 h-4 text-indigo-400 animate-pulse" />
           <h3 className="text-sm font-bold text-white uppercase tracking-wider text-slate-300">Active Assessment Track</h3>
         </div>
         {isResumeUploaded ? (
-          <p className="text-xs text-slate-400 leading-relaxed max-w-3xl">
-            Your resume has been parsed successfully! You are enrolled in the **{lockedRole}** interview track. Please verify your **Webcam Biometric Profile** and complete the **Liveness Check** before initiating the secure AI Interview Arena.
+          <p className="text-xs text-slate-400 leading-relaxed max-w-3xl relative z-10">
+            Your resume has been parsed successfully! You are enrolled in the <strong className="text-indigo-400">{lockedRole}</strong> interview track. Please verify your <strong className="text-emerald-400">Webcam Biometric Profile</strong> and complete the <strong className="text-amber-400">Liveness Check</strong> before initiating the secure AI Interview Arena.
           </p>
         ) : (
-          <p className="text-xs text-slate-400 leading-relaxed max-w-3xl">
-            No active assessment track locked in yet. Go to **Resume & ATS Parser** in the sidebar to upload your profile, identify your domain match score, and launch the sequential compliance onboarding checklist.
-          </p>
+          <div className="relative z-10 flex flex-col items-start bg-indigo-500/10 border border-indigo-500/20 p-4 rounded-xl mt-2">
+            <span className="text-xs font-bold text-indigo-300 mb-2">Upload your resume to unlock:</span>
+            <ul className="text-[11px] text-slate-400 flex flex-col gap-1.5">
+              <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-indigo-500" /> ATS Keyword Analysis</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-indigo-500" /> Dynamic Domain Detection</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-3.5 h-3.5 text-indigo-500" /> AI Interview Generation</li>
+            </ul>
+            <button 
+              onClick={() => onChangeTab('resume')}
+              className="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 transition rounded-lg text-[10px] font-bold text-white uppercase tracking-wider shadow-lg shadow-indigo-500/20"
+            >
+              Start Resume Parser
+            </button>
+          </div>
         )}
       </div>
     </div>

@@ -11,9 +11,9 @@ import {
   Cpu,
   Trophy,
   Filter,
-  Activity,
   Award,
-  Search
+  Search,
+  Bell
 } from 'lucide-react';
 import { 
   LineChart, 
@@ -324,6 +324,41 @@ export default function AdminControl() {
               </AnimatePresence>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Floating Live Activity Feed */}
+      <div className="fixed bottom-6 right-6 z-50 w-80">
+        <div className="glass-plate rounded-2xl border border-white/10 shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-slate-900/80 p-3 border-b border-white/5 flex items-center justify-between">
+            <h4 className="text-[10px] uppercase font-black text-slate-300 tracking-wider flex items-center gap-2">
+              <Bell className="w-3.5 h-3.5 text-indigo-400" /> Live Feed
+            </h4>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          </div>
+          <div className="p-3 flex flex-col gap-2 max-h-48 overflow-y-auto bg-slate-950/60 scrollbar-hide">
+            {[
+              { text: "Harishlal M E started Interview", time: "Just now", type: "info" },
+              { text: "Vikram Sen passed biometric scan", time: "2m ago", type: "success" },
+              { text: "Amit Roy flagged for phone usage", time: "5m ago", type: "danger" }
+            ].map((ev, i) => (
+              <motion.div 
+                key={i}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.2 }}
+                className="flex items-start gap-2 text-xs"
+              >
+                <div className={`w-1.5 h-1.5 rounded-full mt-1 shrink-0 ${
+                  ev.type === 'success' ? 'bg-emerald-500' : ev.type === 'danger' ? 'bg-rose-500' : 'bg-indigo-500'
+                }`} />
+                <div>
+                  <p className="text-slate-300 leading-tight">{ev.text}</p>
+                  <span className="text-[9px] text-slate-500 font-mono block mt-0.5">{ev.time}</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
 
